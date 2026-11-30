@@ -56,7 +56,7 @@ std::map<std::string, std::string> readRequests(std::string requestFile) {
     std::string reqPassengerIdInput, reqDateInput, requestLine;
 
     std::ifstream in(requestFile);
-    while (getline(in, requestLine)) {
+    while (std::getline(in, requestLine)) {
 
         std::stringstream ss(requestLine);
 

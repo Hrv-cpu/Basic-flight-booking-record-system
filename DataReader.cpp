@@ -14,7 +14,7 @@ std::vector<Flight> readFlights(std::string flightFile) {
     int duration = 0;
 
     std::ifstream in(flightFile);
-    while(getline(in, line)) 
+    while(std::getline(in, line)) 
     {
         std::stringstream ss(line);
         
@@ -32,7 +32,7 @@ std::map<std::string, std::map<std::string, std::vector<Booking>>> readBookings(
     std::string line, passengerId, flightCode, date, seatClass;
 
     std::ifstream in(bookingFile);
-    while(getline(in, line)) 
+    while(std::getline(in, line)) 
     {
         std::stringstream ss(line);
 
