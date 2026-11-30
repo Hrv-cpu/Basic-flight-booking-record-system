@@ -2,22 +2,20 @@
 #define BOOKINGCLASS_H
 #include <string>
 
-using namespace std;
-
 class Booking {
     private:
-        string passengerId_;
-        string flightCode_;
-        string date_;
-        string seatClass_;
+        std::string passengerId_;
+        std::string flightCode_;
+        std::string date_;
+        std::string seatClass_;
 
     public:
-        Booking(string passengerId, string flightCode, string date, string seatClass);
+        Booking(std::string passengerId, std::string flightCode, std::string date, std::string seatClass);
 
-        string getPassengerId() const;
-        string getFlightCode() const;
-        string getDate() const;
-        string getSeatClass() const;
+        std::string getPassengerId() const;
+        std::string getFlightCode() const;
+        std::string getDate() const;
+        std::string getSeatClass() const;
 };
 
 #endif

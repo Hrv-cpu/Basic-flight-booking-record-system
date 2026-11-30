@@ -1,24 +1,22 @@
 #include "Flight.h"
 #include <iostream>
 
-using namespace std;
-
-Flight::Flight(string flightCode, string destination, int duration) {
+Flight::Flight(std::string flightCode, std::string destination, int duration) {
     flightCode_ = flightCode;
     destination_ = destination;
     duration_ = duration;
 }
 
-string Flight::getFlightCode() const {
+std::string Flight::getFlightCode() const {
     return flightCode_;
 }
-string Flight::getDestination() const {
+std::string Flight::getDestination() const {
     return destination_;
 }
 int Flight::getDuration() const {
     return duration_;
 }
 
-void Flight::displayFlight(string seatClass) const {
-    cout << "\n    " << flightCode_ << " " << destination_ << " (" << duration_ << " mins): " << seatClass;
+void Flight::displayFlight(std::string seatClass) const {
+    std::cout << "\n    " << flightCode_ << " " << destination_ << " (" << duration_ << " mins): " << seatClass;
 }

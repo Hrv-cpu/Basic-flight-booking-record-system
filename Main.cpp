@@ -8,23 +8,21 @@
 #include "Booking.h"
 #include "Flight.h"
 
-using namespace std;
-
 void printItinerary(map<string, string> requests, vector<Flight> flights, map<string, map<string, vector<Booking>>> bookings) {
     int overallFlights = 0;
     int totalFlights = 0;
 
     for (auto requestPair : requests) {
 
-        string reqPassengerId = requestPair.first;
-        string reqPassengerDate = requestPair.second;
+        std::string reqPassengerId = requestPair.first;
+        std::string reqPassengerDate = requestPair.second;
 
         cout << "\nPassenger ID: " << reqPassengerId;
         overallFlights = 0;
 
         for (auto datePair : bookings[reqPassengerId]) {
 
-            string date = datePair.first;
+            std::string date = datePair.first;
 
             if (reqPassengerDate != "" && reqPassengerDate != date) continue;
 
@@ -52,10 +50,10 @@ void printItinerary(map<string, string> requests, vector<Flight> flights, map<st
     }
 }
 
-map<string, string> readRequests(string requestFile) {
+map<string, string> readRequests(std::string requestFile) {
   
     map<string, string> requests;
-    string reqPassengerIdInput, reqDateInput, requestLine;
+    std::string reqPassengerIdInput, reqDateInput, requestLine;
 
     ifstream in(requestFile);
     while (getline(in, requestLine)) {
@@ -72,6 +70,7 @@ map<string, string> readRequests(string requestFile) {
 }
 
 int main() {
+
     printItinerary(readRequests("requests.txt"), readFlights("flights.txt"), readBookings("bookings.txt"));
 
     return 0;
