@@ -8,7 +8,7 @@
 #include "Booking.h"
 #include "Flight.h"
 
-void printItinerary(map<string, string> requests, vector<Flight> flights, map<string, map<string, vector<Booking>>> bookings) {
+void printItinerary(std::map<std::string, std::string> requests, std::vector<Flight> flights, std::map<std::string, std::map<std::string, std::vector<Booking>>> bookings) {
     int overallFlights = 0;
     int totalFlights = 0;
 
@@ -17,7 +17,7 @@ void printItinerary(map<string, string> requests, vector<Flight> flights, map<st
         std::string reqPassengerId = requestPair.first;
         std::string reqPassengerDate = requestPair.second;
 
-        cout << "\nPassenger ID: " << reqPassengerId;
+        std::cout << "\nPassenger ID: " << reqPassengerId;
         overallFlights = 0;
 
         for (auto datePair : bookings[reqPassengerId]) {
@@ -26,7 +26,7 @@ void printItinerary(map<string, string> requests, vector<Flight> flights, map<st
 
             if (reqPassengerDate != "" && reqPassengerDate != date) continue;
 
-            cout << "\n  Date " << date << ":";
+            std::cout << "\n  Date " << date << ":";
             totalFlights = 0;
 
             // Loop 2: Inner vector (bookings on this date)
@@ -41,24 +41,24 @@ void printItinerary(map<string, string> requests, vector<Flight> flights, map<st
                 }
             }
 
-            cout << "\n  Total Flights: " << totalFlights << "\n";
+            std::cout << "\n  Total Flights: " << totalFlights << "\n";
         }
 
         if (reqPassengerDate == "") {
-            cout << "\n  Overall Flights: " << overallFlights;
+            std::cout << "\n  Overall Flights: " << overallFlights;
         }
     }
 }
 
-map<string, string> readRequests(std::string requestFile) {
+std::map<std::string, std::string> readRequests(std::string requestFile) {
   
-    map<string, string> requests;
+    std::map<std::string, std::string> requests;
     std::string reqPassengerIdInput, reqDateInput, requestLine;
 
-    ifstream in(requestFile);
+    std::ifstream in(requestFile);
     while (getline(in, requestLine)) {
 
-        stringstream ss(requestLine);
+        std::stringstream ss(requestLine);
 
         ss >> reqPassengerIdInput >> reqDateInput;
         requests.insert({reqPassengerIdInput, reqDateInput});
