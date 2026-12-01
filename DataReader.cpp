@@ -1,7 +1,6 @@
 #include <iostream>
 #include <fstream>
 #include <string>
-#include <sstream>
 #include <vector>
 #include <map>
 #include "Booking.h"
@@ -10,7 +9,7 @@
 std::vector<Flight> readFlights(std::string flightFile) {
 
     std::vector<Flight> flights;
-    std::string line, flightCode, destination;
+    std::string flightCode, destination;
     int duration = 0;
 
     std::ifstream in(flightFile);
@@ -18,16 +17,8 @@ std::vector<Flight> readFlights(std::string flightFile) {
         std::cout << "Error opening file: " << flightFile << "\n--Check if file exists--\n";
     }
 
-    while(std::getline(in, line)) {
-
-        if (line == "") {
-            continue;
-        }
-        std::stringstream ss(line);
-        
-        ss >> flightCode >> destination >> duration;
+    while (in >> flightCode >> destination >> duration) {
         flights.emplace_back(flightCode, destination, duration);
-
     }
     in.close();
 
@@ -37,23 +28,15 @@ std::vector<Flight> readFlights(std::string flightFile) {
 std::map<std::string, std::map<std::string, std::vector<Booking>>> readBookings(std::string bookingFile) {
 
     std::map<std::string, std::map<std::string, std::vector<Booking>>> bookings;
-    std::string line, passengerId, flightCode, date, seatClass;
+    std::string passengerId, flightCode, date, seatClass;
 
     std::ifstream in(bookingFile);
     if (!in.is_open()) {
         std::cout << "Error opening file: " << bookingFile << "\n--Check if file exists--\n";
     }
 
-    while(std::getline(in, line)) {
-
-        if (line == "") {
-            continue;
-        }
-        std::stringstream ss(line);
-    
-        ss >> passengerId >> flightCode >> date >> seatClass;
+    while (in >> passengerId >> flightCode >> date >> seatClass) {
         bookings[passengerId][date].emplace_back(passengerId, flightCode, date, seatClass);
-
     }
     in.close();
 
