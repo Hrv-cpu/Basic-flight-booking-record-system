@@ -14,12 +14,20 @@ std::vector<Flight> readFlights(std::string flightFile) {
     int duration = 0;
 
     std::ifstream in(flightFile);
-    while(std::getline(in, line)) 
-    {
+    if (!in.is_open()) {
+        std::cout << "Error opening file: " << flightFile << "\n--Check if file exists--\n";
+    }
+
+    while(std::getline(in, line)) {
+
+        if (line == "") {
+            continue;
+        }
         std::stringstream ss(line);
         
         ss >> flightCode >> destination >> duration;
         flights.emplace_back(flightCode, destination, duration);
+
     }
     in.close();
 
@@ -32,10 +40,17 @@ std::map<std::string, std::map<std::string, std::vector<Booking>>> readBookings(
     std::string line, passengerId, flightCode, date, seatClass;
 
     std::ifstream in(bookingFile);
-    while(std::getline(in, line)) 
-    {
-        std::stringstream ss(line);
+    if (!in.is_open()) {
+        std::cout << "Error opening file: " << bookingFile << "\n--Check if file exists--\n";
+    }
 
+    while(std::getline(in, line)) {
+
+        if (line == "") {
+            continue;
+        }
+        std::stringstream ss(line);
+    
         ss >> passengerId >> flightCode >> date >> seatClass;
         bookings[passengerId][date].emplace_back(passengerId, flightCode, date, seatClass);
 

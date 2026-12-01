@@ -56,6 +56,10 @@ std::map<std::string, std::string> readRequests(std::string requestFile) {
     std::string reqPassengerIdInput, reqDateInput, requestLine;
 
     std::ifstream in(requestFile);
+    if (!in.is_open()) {
+        std::cout << "Error opening file: " << requestFile << "\n--Check if file exists--\n";
+    }
+
     while (std::getline(in, requestLine)) {
 
         std::stringstream ss(requestLine);
