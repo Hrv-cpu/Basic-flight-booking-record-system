@@ -9,7 +9,7 @@ Description:  Main contains the Flight Itinerary Generator and read requests fil
 #include <sstream>
 #include <map>
 #include <vector>
-#include "DataReader.cpp"
+#include "DataReader.h"
 #include "Booking.h"
 #include "Flight.h"
 
@@ -18,94 +18,103 @@ Print itinerary Function
 Description:  Generates and prints formatted flight itineraries for each passenger
               request. Prints either a full itinerary or a single date's flights
               depending on whether a date was provided alongside a passenger ID in requests.txt.
-Parameters:   requests - map of passenger ID keys to requested date values (empty string if no date available)
-              flights  - vector of Flight objects containing flght code, destination and duration data
+Parameters:   requests - multimap of passenger ID keys to requested date values (empty string if no date available)
+              flights  - vector of Flight objects containing flight code, destination and duration data
               bookings - nested map grouping Booking objects by passenger ID and date
 */
-void printItinerary(std::map<std::string, std::string> requests, std::vector<Flight> flights, std::map<std::string, std::map<std::string, std::vector<Booking>>> bookings) {
-    int overallFlights = 0; // variable that tracks total flights across all dates for a passenger
-    int totalFlights = 0;   // variable that tracks total flights for a passenger on a specific date
+void printItinerary(const std::multimap<std::string, std::string>& requests, const std::vector<Flight>& flights, std::map<std::string, std::map<std::string, std::vector<Booking>>>& bookings) {
+    int overallFlights = 0; // Tracks total flights across all dates for a passenger
+    int totalFlights = 0;   // Tracks total flights for a passenger on a specific date
 
-    // For loop iterates through each pair in requests map, loaded from requests.txt
-    for (auto requestPair : requests) {
+    // Iterate through each requested passenger and optional date
+    for (const auto& requestPair : requests) {
 
-        std::string reqPassengerId = requestPair.first;     // Initialising variable for the key in the requests map using .first 
-        std::string reqPassengerDate = requestPair.second;  // Initialising variable for the value in the requests map using .second
+        std::string reqPassengerId = requestPair.first;
+        std::string reqPassengerDate = requestPair.second;
 
-        // Print passenger ID at the start of the itinerary as required
-        std::cout << "\nPassenger ID: " << reqPassengerId;
+        std::cout << "Passenger ID: " << reqPassengerId;
         overallFlights = 0; // Reset overall flight counter for each passenger
 
-        // bookings loop 1: Iterate through inner bookings map, dates booked by the requested passenger
-        for (auto datePair : bookings[reqPassengerId]) {
+        // Iterate through inner bookings map (date -> vector of bookings) for the requested passenger
+        for (const auto &datePair : bookings[reqPassengerId]) {
 
-            std::string date = datePair.first; // Initialising variable for the 
+            std::string date = datePair.first;
 
-            // If a specific date was requested, skip all non- matching dates
-            if (reqPassengerDate != "" && reqPassengerDate != date) continue;
+            // If a specific date was requested, skip all non-matching dates
+            if (reqPassengerDate != "" && reqPassengerDate != date) {continue;}
 
             std::cout << "\n  Date " << date << ":";
-            totalFlights = 0; // Reset daily flight counter for each date
 
-            // Loop 2: Iterate through all bookings made on this specific date
-            for (auto booking : datePair.second) {
-                // Search the flights vector for matching flight metadata (destination & duration)
-                for (auto flight : flights) {
+            // Display flight details for each booking made on this date
+            for (const auto &booking : datePair.second) {
+                for (const auto &flight : flights) {
                     if (flight.getFlightCode() == booking.getFlightCode()) {
                         flight.displayFlight(booking.getSeatClass());
-                        totalFlights += 1;
-                        overallFlights += 1;
                         break; // Exit inner search once matching flight is displayed
                     }
                 }
             }
 
-            // Print total flights for the current date
+            totalFlights = datePair.second.size();
+            overallFlights += totalFlights;
+
             std::cout << "\n  Total Flights: " << totalFlights << "\n";
         }
 
-        // Only output Overall Flights when printing a full itinerary (no date specified)
+        // Only print overall flights when no specific date is requested
         if (reqPassengerDate == "") {
-            std::cout << "\n  Overall Flights: " << overallFlights;
+            std::cout << "\n  Overall Flights: " << overallFlights << "\n";
         }
     }
 }
 
-// Function: readRequests
-// Purpose:  Parses passenger itinerary requests from a text file.
-// Params:   requestFile - path/filename of the requests input file
-// Returns:  A map associating each passenger ID with an optional date filter
-std::map<std::string, std::string> readRequests(std::string requestFile) {
+/*
+Read requests file function
+Description:   Parses through the requests text file and stores each passenger ID
+               and optional requested date in a multimap.
+Parameters:    requestFile - filename of the requests input file
+*/
+std::multimap<std::string, std::string> readRequests(std::string requestFile) {
   
-    std::map<std::string, std::string> requests;
-    std::string reqPassengerIdInput, reqDateInput, requestLine;
+    std::multimap<std::string, std::string> requests;
+    std::string requestLine;
 
-    // Open input file stream and check if the file opened successfully
+    // Open requests file and check if the file opened successfully
     std::ifstream in(requestFile);
     if (!in.is_open()) {
         std::cout << "Error opening file: " << requestFile << "\n--Check if file exists--\n";
     }
 
-    // Parse each line for <passenger_id> and optional [date]
+    // Parse each line for passenger ID and optional [date]
     while (std::getline(in, requestLine)) {
+        if (requestLine == "") { // Skip any empty lines
+            continue;
+        }
 
+        // Reset variables per line so an omitted date never carries over from a previous line
+        std::string reqPassengerId = "", reqDate = "";
         std::stringstream ss(requestLine);
+        // Note: stringstream is used here (unlike DataReader) because the date field is optional;
+        // reading directly from ifstream would mistakenly read the next line's passenger ID as the date.
 
-        ss >> reqPassengerIdInput >> reqDateInput;
-        requests.insert({reqPassengerIdInput, reqDateInput});
-        
+        ss >> reqPassengerId >> reqDate;
+        requests.insert({reqPassengerId, reqDate});
     }
     in.close();
 
     return requests;
 }
 
-// Function: main
-// Purpose:  Loads input files and executes the itinerary generator.
+// Main function
+// Purpose: Loads requests, flights, and bookings data and executes the itinerary generator.
 int main() {
 
     // Read requests, flights, and bookings, then print the formatted itineraries
-    printItinerary(readRequests("requests.txt"), readFlights("flights.txt"), readBookings("bookings.txt"));
+    std::multimap<std::string, std::string> requests = readRequests("requests.txt");
+    std::vector<Flight> flights = readFlights("flights.txt");
+    std::map<std::string, std::map<std::string, std::vector<Booking>>> bookings = readBookings("bookings.txt");
+
+    printItinerary(requests, flights, bookings);
 
     return 0;
 }
